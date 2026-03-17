@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Điểm Rèn Luyện HCMUE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: "#eef6ff",
+                            100: "#d8e9ff",
+                            200: "#b9d7ff",
+                            300: "#89bbff",
+                            400: "#5898ff",
+                            500: "#3f76f6",
+                            600: "#2f5ddd",
+                            700: "#2749b4",
+                            800: "#243f8f",
+                            900: "#22376f"
+                        },
+                        accent: {
+                            50: "#f8f6ff",
+                            100: "#efebff",
+                            200: "#e0d8ff",
+                            300: "#c8b9ff",
+                            400: "#aa8fff",
+                            500: "#9067ff",
+                            600: "#7a47f2",
+                            700: "#6835d0",
+                            800: "#572daa",
+                            900: "#492886"
+                        }
+                    },
+                    fontFamily: {
+                        sans: ["Be Vietnam Pro", "sans-serif"],
+                        display: ["Space Grotesk", "sans-serif"]
+                    },
+                    boxShadow: {
+                        soft: "0 24px 60px -28px rgba(37, 67, 117, 0.32)",
+                        card: "0 16px 40px -24px rgba(21, 48, 89, 0.22)"
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.default.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <style>
+        body {
+            font-family: "Be Vietnam Pro", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(63, 118, 246, 0.12), transparent 28%),
+                radial-gradient(circle at top right, rgba(144, 103, 255, 0.14), transparent 24%),
+                linear-gradient(180deg, #f9fbff 0%, #f4f7fb 100%);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(84, 118, 173, 0.34);
+            border-radius: 999px;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+        }
+
+        .metric-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(242, 247, 255, 0.95));
+            border: 1px solid rgba(207, 223, 246, 0.85);
+        }
+
+        .clickable-row {
+            cursor: pointer;
+            transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .clickable-row:hover {
+            background: rgba(238, 246, 255, 0.95);
+            box-shadow: inset 4px 0 0 #3f76f6;
+            transform: translateX(2px);
+        }
+
+        .ts-control,
+        .ts-dropdown {
+            border: 1px solid #d4def0 !important;
+            border-radius: 1rem !important;
+            padding: 0.6rem 0.9rem !important;
+            box-shadow: none !important;
+        }
+
+        .ts-control {
+            background: #fff !important;
+        }
+
+        .ts-dropdown .active {
+            background: #eef6ff !important;
+            color: #2749b4 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+    <div class="mx-auto flex min-h-screen max-w-[1600px] flex-col px-4 py-4 lg:px-6 lg:py-5">
+        <header class="glass-panel relative overflow-hidden rounded-[28px] shadow-soft">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(63,118,246,0.18),_transparent_34%),radial-gradient(circle_at_80%_20%,_rgba(144,103,255,0.16),_transparent_24%),linear-gradient(135deg,_rgba(255,255,255,0.96),_rgba(244,247,251,0.92))]"></div>
+            <div class="relative flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between lg:p-7">
+                <div class="flex items-start gap-4">
+                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
+                        <i class="ph-fill ph-student text-[30px]"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-brand-700">
+                            <span class="h-2 w-2 rounded-full bg-brand-500"></span>
+                            HCMUE Discipline Record
+                        </div>
+                        <div>
+                            <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900 lg:text-[2rem]">Quản Lý Điểm Rèn Luyện</h1>
+                            <p class="mt-1 text-sm text-slate-500 lg:text-base">Bảng theo dõi minh chứng và tiến độ điểm rèn luyện cho sinh viên HCMUE.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3 lg:w-[640px]">
+                    <article class="metric-card rounded-2xl p-4 shadow-card">
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Sinh viên</p>
+                        <p class="mt-2 text-lg font-bold text-slate-900">Nguyễn Thị Như Quỳnh</p>
+                        <p class="mt-1 text-sm text-slate-500">Theo dõi năm học 2025 - 2026</p>
+                    </article>
+                    <article class="metric-card rounded-2xl p-4 shadow-card">
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Tổng điểm</p>
+                        <div class="mt-2 flex items-center gap-2">
+                            <p id="totalPointsDisplay" class="text-2xl font-extrabold text-slate-900">0 / 100</p>
+                        </div>
+                        <p id="scoreStatus" class="mt-1 text-sm text-slate-500">Đang cập nhật minh chứng</p>
+                    </article>
+                    <article class="metric-card rounded-2xl p-4 shadow-card">
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Hoạt động đã lưu</p>
+                        <div class="mt-2 flex items-center gap-2">
+                            <i class="ph-fill ph-files text-2xl text-accent-500"></i>
+                            <p id="activityCountDisplay" class="text-2xl font-extrabold text-slate-900">0</p>
+                        </div>
+                        <p id="lastUpdatedDisplay" class="mt-1 text-sm text-slate-500">Chưa có dữ liệu</p>
+                    </article>
+                </div>
+            </div>
+        </header>
+
+        <main class="mt-5 grid flex-1 gap-5 xl:grid-cols-[1.45fr_0.95fr]">
+            <section class="glass-panel flex min-h-0 flex-col overflow-hidden rounded-[28px] shadow-card">
+                <div class="flex flex-col gap-3 border-b border-slate-200/80 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Bảng tổng hợp</p>
+                        <h2 class="mt-1 text-xl font-bold text-slate-900">Danh sách tiêu chí và điểm đạt được</h2>
+                        <p class="mt-1 text-sm text-slate-500">Bấm vào từng dòng để xem minh chứng đã lưu cho tiêu chí đó.</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
+                        <i class="ph ph-hand-tap text-brand-600"></i>
+                        Nhấn vào dòng để mở chi tiết
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-auto px-3 pb-3 pt-2">
+                    <table class="min-w-full border-separate border-spacing-y-2 text-left text-sm">
+                        <thead class="sticky top-0 z-10">
+                            <tr class="bg-slate-900 text-xs uppercase tracking-[0.18em] text-slate-200">
+                                <th class="rounded-l-2xl px-4 py-3">Tiêu chí</th>
+                                <th class="px-4 py-3">Nội dung đăng ký hoạt động</th>
+                                <th class="px-4 py-3 text-center">Tối đa</th>
+                                <th class="rounded-r-2xl px-4 py-3 text-center">Đạt được</th>
+                            </tr>
+                        </thead>
+                        <tbody id="criteriaTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="grid min-h-0 gap-5 lg:grid-rows-[auto_1fr]">
+                <section class="glass-panel rounded-[28px] p-5 shadow-card">
+                    <div class="mb-4 flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Cập nhật nhanh</p>
+                            <h2 class="mt-1 text-xl font-bold text-slate-900">Thêm minh chứng mới</h2>
+                            <p class="mt-1 text-sm text-slate-500">Chọn tiêu chí, thêm ghi chú, điểm và ảnh minh chứng nếu cần.</p>
+                        </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                            <i class="ph-fill ph-plus-circle text-2xl"></i>
+                        </div>
+                    </div>
+
+                    <form id="activityForm" class="space-y-4">
+                        <div>
+                            <label for="activitySelect" class="mb-2 block text-sm font-semibold text-slate-700">Chọn hoạt động</label>
+                            <select id="activitySelect" required>
+                                <option value="">-- Chọn hoạt động cần thêm --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="activityNote" class="mb-2 block text-sm font-semibold text-slate-700">Ghi chú</label>
+                            <input id="activityNote" type="text" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100" placeholder="VD: Tham gia sinh hoạt chủ điểm tháng 3">
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-[140px_1fr]">
+                            <div>
+                                <label for="activityPoints" class="mb-2 block text-sm font-semibold text-slate-700">Điểm</label>
+                                <input id="activityPoints" type="number" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100" placeholder="0 - 20" min="0" max="20">
+                            </div>
+                            <div>
+                                <label for="activityImage" class="mb-2 block text-sm font-semibold text-slate-700">Ảnh minh chứng</label>
+                                <input id="activityImage" type="file" accept="image/*" class="block w-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-500 file:mr-4 file:rounded-xl file:border-0 file:bg-brand-600 file:px-4 file:py-2 file:font-semibold file:text-white hover:file:bg-brand-700">
+                            </div>
+                        </div>
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-700/20">
+                            <i class="ph-bold ph-paper-plane-tilt text-lg"></i>
+                            Lưu minh chứng
+                        </button>
+                    </form>
+                </section>
+
+                <section class="glass-panel flex min-h-0 flex-col rounded-[28px] p-5 shadow-card">
+                    <div class="mb-4 flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Nhật ký</p>
+                            <h2 class="mt-1 flex items-center gap-2 text-xl font-bold text-slate-900">
+                                <i class="ph-fill ph-clock-counter-clockwise text-brand-600"></i>
+                                Hoạt động vừa thêm
+                            </h2>
+                            <p class="mt-1 text-sm text-slate-500">5 minh chứng mới nhất sẽ hiển thị tại đây.</p>
+                        </div>
+                        <div class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Live</div>
+                    </div>
+                    <div id="recentHistoryContainer" class="flex-1 overflow-y-auto pr-1"></div>
+                </section>
+            </aside>
+        </main>
+
+        <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+            <div class="max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-[28px] bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Chi tiết</p>
+                        <h3 id="modalTitle" class="mt-1 text-lg font-bold text-slate-900">Chi tiết minh chứng</h3>
+                    </div>
+                    <button type="button" onclick="closeModal()" class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-500 transition hover:bg-red-50 hover:text-red-600">
+                        <i class="ph-bold ph-x text-lg"></i>
+                    </button>
+                </div>
+                <div id="modalContent" class="max-h-[calc(90vh-96px)] overflow-y-auto bg-slate-100 px-5 py-5"></div>
+            </div>
+        </div>
+
+        <div id="imagePreviewModal" class="fixed inset-0 z-[60] hidden cursor-zoom-out items-center justify-center bg-slate-950/90 p-4 transition-opacity" onclick="closeImagePreview()">
+            <img id="previewImage" src="" class="max-h-[95vh] max-w-full rounded-2xl object-contain shadow-2xl" alt="Phóng to minh chứng">
+        </div>
+    </div>
+
+    <script>
+        const mainCategories = [
+            { id: 0, name: "Kho lưu trữ tạm (Chưa phân loại - không tính điểm)" },
+            { id: 1, name: "1. Lý tưởng cách mạng, nhận thức chính trị (tối đa 20đ)" },
+            { id: 2, name: "2. Đạo đức, lối sống, tác phong đoàn viên (tối đa 20đ)" },
+            { id: 3, name: "3. Chuyên môn, nghiệp vụ (tối đa 20đ)" },
+            { id: 4, name: "4. Sức khỏe, kỹ năng thực hành xã hội (tối đa 15đ)" },
+            { id: 5, name: "5. Ý thức xây dựng tổ chức Đoàn (tối đa 15đ)" },
+            { id: 6, name: "6. Điểm thưởng (tối đa 10đ)" }
+        ];
+
+        const criteriaData = [
+            { id: "0.0", cat: 0, name: "Hoạt động chưa xác định được tiêu chí (chờ cập nhật sau)", maxPoints: 0 },
+            { id: "1.1.a", cat: 1, name: "Học tập nghị quyết, chủ trương của Đảng, chính sách pháp luật của Nhà nước (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "1.1.b", cat: 1, name: "Học tập nghị quyết, chủ trương của Đảng, chính sách pháp luật của Nhà nước (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "1.2.a", cat: 1, name: "Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "1.2.b", cat: 1, name: "Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "1.3.a", cat: 1, name: "Đóng góp ý kiến xây dựng Đảng, nâng cao sức đề kháng trước thông tin xấu độc (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "1.3.b", cat: 1, name: "Đóng góp ý kiến xây dựng Đảng, nâng cao sức đề kháng trước thông tin xấu độc (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "1.4.1", cat: 1, name: "Tham gia kiểm tra học tập bài lý luận chính trị trên ứng dụng Thanh niên Việt Nam", maxPoints: 2 },
+            { id: "1.5.a", cat: 1, name: "Thường xuyên nắm bắt thông tin thời sự, chính trị, xã hội (Đoàn Trường tổ chức)", maxPoints: 1 },
+            { id: "1.5.b", cat: 1, name: "Thường xuyên nắm bắt thông tin thời sự, chính trị, xã hội (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 1 },
+            { id: "1.6.a", cat: 1, name: "Tích cực tham gia bảo vệ nền tảng tư tưởng của Đảng (Đoàn Trường tổ chức)", maxPoints: 1 },
+            { id: "1.6.b", cat: 1, name: "Tích cực tham gia bảo vệ nền tảng tư tưởng của Đảng (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 1 },
+            { id: "1.7.a", cat: 1, name: "Tham gia hoạt động xây dựng, bảo tồn và phát huy giá trị văn hóa, lịch sử (Đoàn Trường tổ chức)", maxPoints: 1 },
+            { id: "1.7.b", cat: 1, name: "Tham gia hoạt động xây dựng, bảo tồn và phát huy giá trị văn hóa, lịch sử (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 1 },
+            { id: "2.1.a", cat: 2, name: "Sống giản dị, lành mạnh, chân thành, biết lắng nghe và chia sẻ (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "2.1.b", cat: 2, name: "Sống giản dị, lành mạnh, chân thành, biết lắng nghe và chia sẻ (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 3 },
+            { id: "2.2.a", cat: 2, name: "Tham gia cuộc vận động mỗi ngày một tin tốt, mỗi tuần một câu chuyện đẹp (Đoàn Trường tổ chức)", maxPoints: 1 },
+            { id: "2.2.b", cat: 2, name: "Tham gia cuộc vận động mỗi ngày một tin tốt, mỗi tuần một câu chuyện đẹp (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "2.3", cat: 2, name: "Yêu thương quý trọng con người, sống có văn hóa, nghĩa tình, trung thực, trách nhiệm", maxPoints: 3 },
+            { id: "2.4", cat: 2, name: "Nói đi đôi với làm; nói thật, làm thật; trung thực, tận tụy phục vụ nhân dân", maxPoints: 3 },
+            { id: "2.5", cat: 2, name: "Đoàn kết, thẳng thắn, nghiêm túc trong tự phê bình và phê bình", maxPoints: 3 },
+            { id: "2.6", cat: 2, name: "Chấp hành pháp luật, quy chế, quy định của địa phương và đơn vị", maxPoints: 3 },
+            { id: "3.1", cat: 3, name: "Nêu cao tinh thần trách nhiệm, tận tụy với công việc, sẵn sàng đảm nhận nhiệm vụ", maxPoints: 4 },
+            { id: "3.2.a", cat: 3, name: "Có ý tưởng, sáng kiến, giải pháp hữu ích trong công việc (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "3.2.b", cat: 3, name: "Có ý tưởng, sáng kiến, giải pháp hữu ích trong công việc (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "3.3.1-7", cat: 3, name: "Điểm trung bình năm học (nhập điểm tự đánh giá dựa trên GPA thực tế)", maxPoints: 10 },
+            { id: "3.3.8", cat: 3, name: "Tham gia nghiên cứu khoa học hoặc dự thi đội tuyển Olympic sinh viên", maxPoints: 3 },
+            { id: "3.3.9", cat: 3, name: "Tham gia ít nhất 02 hoạt động học thuật do câu lạc bộ các cấp tổ chức", maxPoints: 2 },
+            { id: "3.4.a", cat: 3, name: "Phát huy chuyên môn trong hoạt động tình nguyện (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "3.4.b", cat: 3, name: "Phát huy chuyên môn trong hoạt động tình nguyện (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "3.5.a", cat: 3, name: "Học tập nâng cao ngoại ngữ, tin học, công nghệ số (Đoàn Trường tổ chức)", maxPoints: 2 },
+            { id: "3.5.b", cat: 3, name: "Học tập nâng cao ngoại ngữ, tin học, công nghệ số (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 2 },
+            { id: "4.1.a", cat: 4, name: "Tham gia ít nhất một môn thể thao, có chế độ rèn luyện thường xuyên (Đoàn Trường tổ chức)", maxPoints: 4 },
+            { id: "4.1.b", cat: 4, name: "Tham gia ít nhất một môn thể thao, có chế độ rèn luyện thường xuyên (Đoàn cơ sở hoặc Chi đoàn tổ chức)", maxPoints: 3 },
+            { id: "4.2", cat: 4, name: "Không sử dụng ma túy và chất gây nghiện; hạn chế bia rượu, không hút thuốc lá", maxPoints: 4 },
+            { id: "4.3", cat: 4, name: "Đăng ký rèn luyện 01 kỹ năng mềm mới như thuyết trình, làm việc nhóm", maxPoints: 4 },
+            { id: "5.1", cat: 5, name: "Tham gia sinh hoạt Chi đoàn đầy đủ (01 lần/tháng)", maxPoints: 1 },
+            { id: "5.2", cat: 5, name: "Tham gia đầy đủ ít nhất 02 đợt sinh hoạt Chi đoàn chủ điểm hoặc sinh hoạt chính trị", maxPoints: 2 },
+            { id: "5.3", cat: 5, name: "Đóng đoàn phí đầy đủ, đúng quy định", maxPoints: 1 },
+            { id: "5.4", cat: 5, name: "Tham gia thực hiện công trình thanh niên các cấp", maxPoints: 2 },
+            { id: "5.5", cat: 5, name: "Tham dự đầy đủ Đại hội Chi đoàn nhiệm kỳ 2025 - 2026", maxPoints: 2 },
+            { id: "5.6", cat: 5, name: "Giới thiệu ít nhất 01 thanh niên tham gia hoạt động Đoàn", maxPoints: 1 },
+            { id: "5.7", cat: 5, name: "Không vi phạm bộ quy tắc ứng xử trên không gian mạng của đoàn viên thanh niên HCMUE", maxPoints: 1 },
+            { id: "5.tc1", cat: 5, name: "Tự chọn: Được công nhận Đoàn viên ưu tú trong năm học 2025 - 2026", maxPoints: 2 },
+            { id: "5.tc2", cat: 5, name: "Tự chọn: Được kết nạp Đảng trong năm học 2025 - 2026", maxPoints: 3 },
+            { id: "6.1", cat: 6, name: "Đạt danh hiệu Thanh niên tiên tiến làm theo lời Bác cấp Trường", maxPoints: 1 },
+            { id: "6.2", cat: 6, name: "Đạt danh hiệu Thanh niên tiên tiến làm theo lời Bác cấp Thành phố", maxPoints: 2 },
+            { id: "6.3", cat: 6, name: "Đạt danh hiệu Cán bộ Đoàn, Hội xuất sắc cấp Trường", maxPoints: 1 },
+            { id: "6.4", cat: 6, name: "Đạt danh hiệu Sinh viên 5 tốt cấp Trường", maxPoints: 1 },
+            { id: "6.5", cat: 6, name: "Đạt danh hiệu Sinh viên 5 tốt cấp Thành phố", maxPoints: 2 },
+            { id: "6.6", cat: 6, name: "Đạt danh hiệu Sinh viên 5 tốt cấp Trung ương", maxPoints: 3 },
+            { id: "6.7", cat: 6, name: "Đạt giải thưởng Sinh viên nghiên cứu khoa học cấp Trường", maxPoints: 1 },
+            { id: "6.8", cat: 6, name: "Đạt giải thưởng Sinh viên nghiên cứu khoa học Eureka cấp Thành phố", maxPoints: 2 },
+            { id: "6.9", cat: 6, name: "Đạt giải tại các cuộc thi học thuật cấp Thành phố", maxPoints: 2 },
+            { id: "6.10", cat: 6, name: "Đạt giải tại các cuộc thi học thuật cấp Bộ, cấp Trung ương", maxPoints: 3 },
+            { id: "6.11", cat: 6, name: "Đạt danh hiệu Đoàn viên tiêu biểu", maxPoints: 1 },
+            { id: "6.12", cat: 6, name: "Đạt danh hiệu Sinh viên học tập và rèn luyện xuất sắc", maxPoints: 1 }
+        ];
+
+        localforage.config({ name: "DrlTrackerDB", storeName: "activities" });
+
+        const form = document.getElementById("activityForm");
+        const select = document.getElementById("activitySelect");
+        const tableBody = document.getElementById("criteriaTableBody");
+        const recentHistoryContainer = document.getElementById("recentHistoryContainer");
+        const totalPointsDisplay = document.getElementById("totalPointsDisplay");
+        const scoreStatus = document.getElementById("scoreStatus");
+        const activityCountDisplay = document.getElementById("activityCountDisplay");
+        const lastUpdatedDisplay = document.getElementById("lastUpdatedDisplay");
+        let activitySearchBox;
+
+        function escapeHtml(text) {
+            return String(text || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getPointLabel(points) {
+            return points > 0 ? `+${points} điểm` : "Chưa chốt điểm";
+        }
+
+        function getScoreSummary(total) {
+            if (total >= 90) return "Tiến độ rất tốt, bạn đang ở nhóm xuất sắc";
+            if (total >= 75) return "Tiến độ ổn định, tiếp tục bổ sung minh chứng";
+            if (total >= 50) return "Đã có nền tảng tốt, nên đẩy mạnh các mục còn thiếu";
+            return "Mới ở giai đoạn đầu, hãy cập nhật thêm minh chứng";
+        }
+
+        function formatTimestamp(date = new Date()) {
+            return date.toLocaleString("vi-VN");
+        }
+
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                if (!file) {
+                    resolve(null);
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => reject(error);
+            });
+        }
+
+        function initUI() {
+            criteriaData.forEach((item) => {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = `[Mục ${item.cat}] ${item.name} (Tối đa: ${item.maxPoints}đ)`;
+                select.appendChild(option);
+            });
+
+            activitySearchBox = new TomSelect("#activitySelect", {
+                create: false,
+                placeholder: "Gõ từ khóa để tìm nhanh hoạt động...",
+                maxOptions: null
+            });
+
+            loadAndRenderData();
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const activityId = select.value;
+            if (!activityId) return;
+
+            const rawPoints = document.getElementById("activityPoints").value;
+            const newActivity = {
+                id: Date.now().toString(),
+                criteriaId: activityId,
+                note: document.getElementById("activityNote").value.trim(),
+                points: Number.parseInt(rawPoints, 10) || 0,
+                image: await getBase64(document.getElementById("activityImage").files[0]),
+                timestamp: formatTimestamp()
+            };
+
+            const savedActivities = await localforage.getItem("loggedActivities") || [];
+            savedActivities.push(newActivity);
+            await localforage.setItem("loggedActivities", savedActivities);
+
+            form.reset();
+            if (activitySearchBox) {
+                activitySearchBox.clear();
+            }
+
+            loadAndRenderData();
+        });
+
+        async function loadAndRenderData() {
+            const savedActivities = await localforage.getItem("loggedActivities") || [];
+            let currentTotalPoints = 0;
+
+            recentHistoryContainer.innerHTML = "";
+            const recentActivities = [...savedActivities].reverse().slice(0, 5);
+
+            if (recentActivities.length === 0) {
+                recentHistoryContainer.innerHTML = `
+                    <div class="flex h-full flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center text-slate-400">
+                        <i class="ph-duotone ph-folder-dashed text-5xl"></i>
+                        <p class="mt-3 text-sm font-medium">Chưa có hoạt động nào được thêm</p>
+                        <p class="mt-1 text-xs text-slate-400">Minh chứng mới sẽ xuất hiện ngay tại đây.</p>
+                    </div>
+                `;
+            } else {
+                recentActivities.forEach((act) => {
+                    const criteriaRef = criteriaData.find((criterion) => criterion.id === act.criteriaId);
+                    const card = document.createElement("div");
+                    card.className = "mb-3 rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-card";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="space-y-2">
+                                <div class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                                    <i class="ph-fill ph-check-circle"></i>
+                                    ${escapeHtml(getPointLabel(act.points))}
+                                </div>
+                                <p class="line-clamp-2 text-sm font-semibold leading-6 text-slate-800">${escapeHtml(act.note || "Không có ghi chú bổ sung")}</p>
+                            </div>
+                            <span class="shrink-0 text-xs font-medium text-slate-400">${escapeHtml(act.timestamp)}</span>
+                        </div>
+                        <p class="mt-3 text-xs leading-5 text-slate-500">${escapeHtml(criteriaRef ? criteriaRef.name : "Không xác định tiêu chí")}</p>
+                    `;
+                    recentHistoryContainer.appendChild(card);
+                });
+            }
+
+            tableBody.innerHTML = "";
+
+            mainCategories.forEach((cat) => {
+                const categoryRow = document.createElement("tr");
+                categoryRow.innerHTML = `
+                    <td colspan="4" class="px-0 pt-4">
+                        <div class="rounded-2xl bg-gradient-to-r from-brand-600 to-accent-600 px-4 py-3 text-sm font-bold text-white shadow-md">
+                            ${escapeHtml(cat.name)}
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(categoryRow);
+
+                const subItems = criteriaData.filter((item) => item.cat === cat.id);
+                subItems.forEach((item) => {
+                    const relatedActs = savedActivities.filter((activity) => activity.criteriaId === item.id);
+                    const earnedPoints = relatedActs.reduce((sum, activity) => sum + activity.points, 0);
+                    const cappedPoints = Math.min(earnedPoints, item.maxPoints);
+                    currentTotalPoints += cappedPoints;
+
+                    const row = document.createElement("tr");
+                    row.className = "clickable-row";
+                    row.onclick = () => openModal(item.id, item.name);
+                    row.innerHTML = `
+                        <td class="rounded-l-2xl border-y border-l border-slate-200 bg-white px-4 py-4 align-top">
+                            <span class="inline-flex min-w-12 justify-center rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">${escapeHtml(item.id)}</span>
+                        </td>
+                        <td class="border-y border-slate-200 bg-white px-4 py-4 text-sm leading-6 text-slate-700">${escapeHtml(item.name)}</td>
+                        <td class="border-y border-slate-200 bg-white px-4 py-4 text-center font-semibold text-slate-500">${item.maxPoints}</td>
+                        <td class="rounded-r-2xl border-y border-r border-slate-200 bg-white px-4 py-4 text-center">
+                            <span class="inline-flex min-w-20 justify-center rounded-full px-3 py-1 text-sm font-bold ${earnedPoints > 0 ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-400"}">
+                                ${earnedPoints}
+                            </span>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+
+            const totalScore = Math.min(currentTotalPoints, 100);
+            totalPointsDisplay.textContent = `${totalScore} / 100`;
+            scoreStatus.textContent = getScoreSummary(totalScore);
+            activityCountDisplay.textContent = String(savedActivities.length);
+            lastUpdatedDisplay.textContent = savedActivities.length
+                ? `Cập nhật gần nhất: ${savedActivities[savedActivities.length - 1].timestamp}`
+                : "Chưa có dữ liệu";
+        }
+
+        async function openModal(criteriaId, criteriaName) {
+            document.getElementById("modalTitle").textContent = `Minh chứng: ${criteriaName}`;
+            const modalContent = document.getElementById("modalContent");
+            modalContent.innerHTML = "<p class='text-center text-slate-500'>Đang tải...</p>";
+            document.getElementById("detailModal").classList.remove("hidden");
+            document.getElementById("detailModal").classList.add("flex");
+
+            const savedActivities = await localforage.getItem("loggedActivities") || [];
+            const relatedActs = savedActivities.filter((activity) => activity.criteriaId === criteriaId);
+
+            if (relatedActs.length === 0) {
+                modalContent.innerHTML = `
+                    <div class="rounded-[24px] bg-white p-8 text-center text-slate-500 shadow-sm">
+                        <i class="ph ph-files text-4xl text-slate-300"></i>
+                        <p class="mt-3 font-medium">Chưa có minh chứng nào cho mục này.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            modalContent.innerHTML = "";
+            relatedActs
+                .sort((a, b) => b.id.localeCompare(a.id))
+                .forEach((act) => {
+                    const itemDiv = document.createElement("div");
+                    itemDiv.className = "mb-4 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm";
+                    itemDiv.innerHTML = `
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">Điểm: ${escapeHtml(act.points > 0 ? String(act.points) : "? (Chưa chốt)")}</span>
+                                    <span class="text-xs text-slate-400">${escapeHtml(act.timestamp)}</span>
+                                </div>
+                                <p class="text-sm font-semibold leading-6 text-slate-800">${escapeHtml(act.note || "Không có ghi chú bổ sung")}</p>
+                            </div>
+                            <button type="button" onclick="deleteActivity('${act.id}')" class="inline-flex items-center justify-center rounded-full bg-red-50 px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100">
+                                Xóa
+                            </button>
+                        </div>
+                        ${act.image ? `<img src="${act.image}" onclick="openImagePreview('${act.image}')" class="mt-4 max-h-64 cursor-zoom-in rounded-2xl border border-slate-200 object-cover shadow-sm transition hover:opacity-90" alt="Minh chứng">` : ""}
+                    `;
+                    modalContent.appendChild(itemDiv);
+                });
+        }
+
+        function closeModal() {
+            const detailModal = document.getElementById("detailModal");
+            detailModal.classList.add("hidden");
+            detailModal.classList.remove("flex");
+        }
+
+        window.deleteActivity = async function(id) {
+            if (!confirm("Bạn có chắc muốn xóa minh chứng này?")) return;
+            let savedActivities = await localforage.getItem("loggedActivities") || [];
+            savedActivities = savedActivities.filter((activity) => activity.id !== id);
+            await localforage.setItem("loggedActivities", savedActivities);
+            closeModal();
+            loadAndRenderData();
+        };
+
+        window.openImagePreview = function(base64Src) {
+            document.getElementById("previewImage").src = base64Src;
+            const previewModal = document.getElementById("imagePreviewModal");
+            previewModal.classList.remove("hidden");
+            previewModal.classList.add("flex");
+        };
+
+        window.closeImagePreview = function() {
+            const previewModal = document.getElementById("imagePreviewModal");
+            previewModal.classList.add("hidden");
+            previewModal.classList.remove("flex");
+            setTimeout(() => {
+                document.getElementById("previewImage").src = "";
+            }, 150);
+        };
+
+        initUI();
+    </script>
+</body>
+</html>
